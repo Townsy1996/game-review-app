@@ -43,3 +43,12 @@ async def client():
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def user_data():
+    return {
+        "username": "testuser1",
+        "email": "test-email@example.com",
+        "password": "Testpassword@123",
+    }
