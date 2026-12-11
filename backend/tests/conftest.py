@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 import pytest
 import httpx
+from tests.constants import VALID_USER
 
 # None check for fail fast, if test URL missing tests will not proceed and never fall back to dev DB
 if settings.test_database_url is None:
@@ -47,8 +48,4 @@ async def client():
 
 @pytest.fixture
 def user_data():
-    return {
-        "username": "testuser1",
-        "email": "test-email@example.com",
-        "password": "Testpassword@123",
-    }
+    return VALID_USER.copy()
