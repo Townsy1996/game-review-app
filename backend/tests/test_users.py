@@ -13,7 +13,8 @@ async def test_create_user_return_201(client, user_data):
 
 
 async def test_create_user_duplicate_username_returns_409(client, user_data):
-    await client.post("/users/", json=user_data)
+    first_response = await client.post("/users/", json=user_data)
+    assert first_response.status_code == 201
     response = await client.post(
         "/users/", json={**user_data, "email": "other-test-email@example.com"}
     )
@@ -22,21 +23,22 @@ async def test_create_user_duplicate_username_returns_409(client, user_data):
 
 
 async def test_create_user_duplicate_email_returns_409(client, user_data):
-    await client.post("/users/", json=user_data)
+    first_response = await client.post("/users/", json=user_data)
+    assert first_response.status_code == 201
     response = await client.post("/users/", json={**user_data, "username": "testuser2"})
     assert response.status_code == 409
     assert response.json()["detail"] == "Email already registered"
 
 
 @pytest.mark.parametrize(
-    "bad_data",
+    "bad_data, expected_field",
     [
-        {**VALID_USER, "password": "alllower1@"},
-        {**VALID_USER, "password": "Nonumber@"},
-        {**VALID_USER, "password": "Nospecialchar1"},
-        {**VALID_USER, "password": "Short1@"},
-        {**VALID_USER, "username": "ab"},
-        {**VALID_USER, "email": "notAnEmail"},
+        ({**VALID_USER, "password": "alllower1@"}, "password"),
+        ({**VALID_USER, "password": "Nonumber@"}, "password"),
+        ({**VALID_USER, "password": "Nospecialchar1"}, "password"),
+        ({**VALID_USER, "password": "Short1@"}, "password"),
+        ({**VALID_USER, "username": "ab"}, "username"),
+        ({**VALID_USER, "email": "notAnEmail"}, "email"),
     ],
     ids=[
         "no_uppercase",
@@ -47,6 +49,7 @@ async def test_create_user_duplicate_email_returns_409(client, user_data):
         "invalid_email",
     ],
 )
-async def test_create_user_invalid_input_returns_422(client, bad_data):
+async def test_create_user_invalid_input_returns_422(client, bad_data, expected_field):
     response = await client.post("/users/", json=bad_data)
     assert response.status_code == 422
+    assert expected_field in response.json()["detail"][0]["loc"]
