@@ -49,3 +49,15 @@ async def client():
 @pytest.fixture
 def user_data():
     return VALID_USER.copy()
+
+
+@pytest.fixture
+async def auth_headers(client, user_data):
+    await client.post("/users/", json=user_data)
+    response = await client.post(
+        "/users/token",
+        data={"username": user_data["email"], "password": user_data["password"]},
+    )
+
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
