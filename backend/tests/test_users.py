@@ -53,3 +53,14 @@ async def test_create_user_invalid_input_returns_422(client, bad_data, expected_
     response = await client.post("/users/", json=bad_data)
     assert response.status_code == 422
     assert expected_field in response.json()["detail"][0]["loc"]
+
+
+async def test_get_user_does_not_expose_private_fields(client, user_data):
+    response = await client.post("/users/", json=user_data)
+    user_id = response.json()["id"]
+    check_response = await client.get(f"/users/{user_id}")
+    data = check_response.json()
+    assert check_response.status_code == 200
+    assert "email" not in data
+    assert "password_hash" not in data
+    assert "is_admin" not in data
