@@ -52,8 +52,14 @@ def user_data():
 
 
 @pytest.fixture
-async def auth_headers(client, user_data):
-    await client.post("/users/", json=user_data)
+async def created_user(client, user_data):
+    response = await client.post("/users/", json=user_data)
+    assert response.status_code == 201
+    return response.json()
+
+
+@pytest.fixture
+async def auth_headers(client, user_data, created_user):
     response = await client.post(
         "/users/token",
         data={"username": user_data["email"], "password": user_data["password"]},
