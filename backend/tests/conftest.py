@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool
 import pytest
 import httpx
-from tests.constants import VALID_USER
+from tests.constants import VALID_USER, ANOTHER_VALID_USER
 
 # None check for fail fast, if test URL missing tests will not proceed and never fall back to dev DB
 if settings.test_database_url is None:
@@ -52,18 +52,33 @@ def user_data():
 
 
 @pytest.fixture
-async def created_user(client, user_data):
-    response = await client.post("/users/", json=user_data)
+def other_user_data():
+    return ANOTHER_VALID_USER.copy()
+
+
+# Helpers for creating and logging in test users
+
+
+async def create_user(client, data):
+    response = await client.post("/users/", json=data)
     assert response.status_code == 201
     return response.json()
 
 
-@pytest.fixture
-async def auth_headers(client, user_data, created_user):
+async def login(client, email, password):
     response = await client.post(
-        "/users/token",
-        data={"username": user_data["email"], "password": user_data["password"]},
+        "/users/token", data={"username": email, "password": password}
     )
-
+    assert response.status_code == 200
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+async def created_user(client, user_data):
+    return await create_user(client, user_data)
+
+
+@pytest.fixture
+async def auth_headers(client, user_data, created_user):
+    return await login(client, user_data["email"], user_data["password"])
