@@ -12,9 +12,9 @@ async def test_create_user_return_201(client, user_data):
     assert "password_hash" not in data
 
 
-async def test_create_user_duplicate_username_returns_409(client, user_data):
-    first_response = await client.post("/users/", json=user_data)
-    assert first_response.status_code == 201
+async def test_create_user_duplicate_username_returns_409(
+    client, user_data, created_user
+):
     response = await client.post(
         "/users/", json={**user_data, "email": "other-test-email@example.com"}
     )
@@ -22,9 +22,7 @@ async def test_create_user_duplicate_username_returns_409(client, user_data):
     assert response.json()["detail"] == "A User with this username already exists"
 
 
-async def test_create_user_duplicate_email_returns_409(client, user_data):
-    first_response = await client.post("/users/", json=user_data)
-    assert first_response.status_code == 201
+async def test_create_user_duplicate_email_returns_409(client, user_data, created_user):
     response = await client.post("/users/", json={**user_data, "username": "testuser2"})
     assert response.status_code == 409
     assert response.json()["detail"] == "Email already registered"
@@ -55,12 +53,11 @@ async def test_create_user_invalid_input_returns_422(client, bad_data, expected_
     assert expected_field in response.json()["detail"][0]["loc"]
 
 
-async def test_get_user_does_not_expose_private_fields(client, user_data):
-    response = await client.post("/users/", json=user_data)
-    user_id = response.json()["id"]
-    check_response = await client.get(f"/users/{user_id}")
-    data = check_response.json()
-    assert check_response.status_code == 200
+async def test_get_user_does_not_expose_private_fields(client, created_user):
+    user_id = created_user["id"]
+    response = await client.get(f"/users/{user_id}")
+    data = response.json()
+    assert response.status_code == 200
     assert "email" not in data
     assert "password_hash" not in data
     assert "is_admin" not in data

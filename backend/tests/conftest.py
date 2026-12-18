@@ -82,3 +82,13 @@ async def created_user(client, user_data):
 @pytest.fixture
 async def auth_headers(client, user_data, created_user):
     return await login(client, user_data["email"], user_data["password"])
+
+
+@pytest.fixture
+async def created_other_user(client, other_user_data):
+    return await create_user(client, other_user_data)
+
+
+@pytest.fixture
+async def other_auth_headers(client, other_user_data, created_other_user):
+    return await login(client, other_user_data["email"], other_user_data["password"])
