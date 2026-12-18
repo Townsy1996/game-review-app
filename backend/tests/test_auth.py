@@ -18,8 +18,7 @@ async def test_get_me_with_junk_token_returns_401(client):
     assert response.json()["detail"] == "Invalid or expired token"
 
 
-async def test_login_with_wrong_password_returns_401(client, user_data):
-    await client.post("/users/", json=user_data)
+async def test_login_with_wrong_password_returns_401(client, user_data, created_user):
     response = await client.post(
         "/users/token",
         data={"username": user_data["email"], "password": "INCORRECT_PASSWORD"},
@@ -36,3 +35,11 @@ async def test_login_with_unknown_email_returns_401(client):
     )
     assert response.status_code == 401
     assert response.json()["detail"] == "Incorrect Email or password"
+
+
+async def test_get_me_as_other_user_returns_other_user(
+    client, other_auth_headers, other_user_data
+):
+    response = await client.get("/users/me", headers=other_auth_headers)
+    assert response.status_code == 200
+    assert response.json()["email"] == other_user_data["email"]
