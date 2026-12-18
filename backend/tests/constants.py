@@ -9,3 +9,9 @@ ANOTHER_VALID_USER = {
     "email": "another_test_email@example.com",
     "password": "Testpassword123@",
 }
+
+ADMIN_USER = {
+    "username": "testadmin1",
+    "email": "admintest@example.com",
+    "password": "Testpassword123@",
+}

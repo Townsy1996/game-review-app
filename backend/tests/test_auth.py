@@ -43,3 +43,9 @@ async def test_get_me_as_other_user_returns_other_user(
     response = await client.get("/users/me", headers=other_auth_headers)
     assert response.status_code == 200
     assert response.json()["email"] == other_user_data["email"]
+
+
+async def test_get_me_as_admin_returns_is_admin_true(client, admin_headers):
+    response = await client.get("/users/me", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["is_admin"] is True

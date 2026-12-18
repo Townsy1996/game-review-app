@@ -1,11 +1,13 @@
 from app.config import settings
 from app.database import Base, get_db
 from app.main import app
+from app.models import User
+from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 import pytest
 import httpx
-from tests.constants import VALID_USER, ANOTHER_VALID_USER
+from tests.constants import VALID_USER, ANOTHER_VALID_USER, ADMIN_USER
 
 # None check for fail fast, if test URL missing tests will not proceed and never fall back to dev DB
 if settings.test_database_url is None:
@@ -56,6 +58,11 @@ def other_user_data():
     return ANOTHER_VALID_USER.copy()
 
 
+@pytest.fixture
+def admin_user_data():
+    return ADMIN_USER.copy()
+
+
 # Helpers for creating and logging in test users
 
 
@@ -92,3 +99,20 @@ async def created_other_user(client, other_user_data):
 @pytest.fixture
 async def other_auth_headers(client, other_user_data, created_other_user):
     return await login(client, other_user_data["email"], other_user_data["password"])
+
+
+@pytest.fixture
+async def created_admin(client, admin_user_data):
+    user = await create_user(client, admin_user_data)
+    async with TestSessionLocal() as session:
+        db_user = await session.get(User, UUID(user["id"]))
+        db_user.is_admin = True
+        await session.commit()
+
+    user["is_admin"] = True
+    return user
+
+
+@pytest.fixture
+async def admin_headers(client, admin_user_data, created_admin):
+    return await login(client, admin_user_data["email"], admin_user_data["password"])
