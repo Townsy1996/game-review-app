@@ -56,6 +56,7 @@ class UserPublic(BaseModel):
 
 class UserPrivate(UserPublic):
     email: EmailStr
+    is_admin: bool
 
 
 # Game Pydantic Schemas
